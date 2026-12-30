@@ -77,16 +77,16 @@ func periodKey(cycle int, t time.Time) string {
 // ---------- app ----------
 
 type app struct {
-	tab       *ui.Signal[int] // 0 待做, 1 计划, 2 设置
-	search    *ui.Signal[string]
-	sheetOpen *ui.Signal[bool] // the item actions
-	taskOpen  *ui.Signal[bool] // the new-task sheet
-	planOpen  *ui.Signal[bool] // the new-plan sheet
-	newTask   *ui.Signal[string]
-	newPlan   *ui.Signal[string]
-	newCycle  *ui.Signal[int]
-	tasks     *ui.Signal[[]*task]
-	plans     *ui.Signal[[]*plan]
+	tab        *ui.Signal[int] // 0 待做, 1 计划, 2 设置
+	search     *ui.Signal[string]
+	sheetOpen  *ui.Signal[bool] // the item actions
+	taskOpen   *ui.Signal[bool] // the new-task sheet
+	planOpen   *ui.Signal[bool] // the new-plan sheet
+	newTask    *ui.Signal[string]
+	newPlan    *ui.Signal[string]
+	newCycle   *ui.Signal[int]
+	tasks      *ui.Signal[[]*task]
+	plans      *ui.Signal[[]*plan]
 	actionID   int  // the row the action sheet acts on
 	actionKind byte // 't' task, 'p' plan
 	nextID     int
@@ -170,12 +170,6 @@ func (a *app) pane(i int, v func()) {
 func (a *app) taskPane() {
 	ui.Box().Style(s.Grow(1), s.Width(s.Fill)).Children(func() {
 		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
-			mobile.TopBar(mobile.TopBarOptions{
-				Title: "待做",
-				Trailing: func() {
-					ui.Button("新建").Label("新待做").OnClick(func() { a.taskOpen.Set(true) })
-				},
-			})
 			ui.Box().Style(s.Padding(8, 12)).Children(func() {
 				ui.TextInput(a.search).Search().Placeholder("搜索待做…").Label("搜索待做")
 			})
@@ -244,12 +238,6 @@ func (a *app) addTask() {
 func (a *app) planPane() {
 	ui.Box().Style(s.Grow(1), s.Width(s.Fill)).Children(func() {
 		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
-			mobile.TopBar(mobile.TopBarOptions{
-				Title: "固定计划",
-				Trailing: func() {
-					ui.Button("新建").Label("新计划").OnClick(func() { a.planOpen.Set(true) })
-				},
-			})
 			ui.ScrollView().Style(s.Grow(1)).Children(func() {
 				ui.Column().Style(s.Of(s.Padding(12, 0), s.Width(s.Fill)), s.Gap(10)).Children(func() {
 					a.planGroup("每天", 0)
