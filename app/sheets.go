@@ -18,6 +18,16 @@ func (a *App) sheets() {
 		mobile.Action{Label: "复制文本", OnTap: a.copyItem},
 		mobile.Action{Label: "删除", Destructive: true, OnTap: a.deleteItem},
 	)
+	ui.DialogFor(a.saveErr, func(msg string, panel ui.Element) {
+		ui.Text("保存失败").Style(theme.Headln)
+		ui.Text(msg).Style(theme.Muted)
+		ui.PrimaryButton("知道了").OnClick(func() { a.saveErr.Set("") })
+	})
+	ui.DialogFor(a.loadErr, func(msg string, panel ui.Element) {
+		ui.Text("读取失败").Style(theme.Headln)
+		ui.Text(msg).Style(theme.Muted)
+		ui.PrimaryButton("知道了").OnClick(func() { a.loadErr.Set("") })
+	})
 	safe := ui.Current().SafeArea()
 	topPanel := s.Of(s.Background(s.Palette.Background), s.Radius(0, 0, 16, 16),
 		s.Width(s.Fill), s.Gap(10),

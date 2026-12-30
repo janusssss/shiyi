@@ -78,10 +78,13 @@ func (a *App) planRow(p *store.Plan) {
 			a.sheetOpen.Set(true)
 		})
 	})
-	ui.Watch(p.Sig().Get, func(_, cur bool) {
+	ui.Watch(p.Sig().Get, func(cur, _ bool) { // apply(v, prev)：第一参数才是新值
+		was := p.Done
 		p.Done = cur
 		p.Period = store.PeriodKey(p.Cycle, time.Now())
-		a.save()
+		if cur != was { // 值真变了才写盘，首跑不写
+			a.save()
+		}
 	})
 }
 

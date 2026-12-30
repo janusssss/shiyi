@@ -4,9 +4,11 @@ package store
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"github.com/egoist/mygo/ui"
@@ -16,10 +18,11 @@ import (
 
 // Task is a to-do: one line of text, done or not.
 type Task struct {
-	ID   int    `json:"id"`
-	Text string `json:"text"`
-	Done bool   `json:"done"`
-	done *ui.Signal[bool]
+	ID      int       `json:"id"`
+	Text    string    `json:"text"`
+	Done    bool      `json:"done"`
+	Created time.Time `json:"created,omitzero"` // 旧档无此字段，零值
+	done    *ui.Signal[bool]
 }
 
 // Sig returns the row's checked state as a signal, built on first use.
@@ -69,31 +72,63 @@ type saved struct {
 	Plans []*Plan `json:"plans"`
 }
 
-// Load reads the data file, seeding a first-run copy when it is empty. The
-// third return is the file's path, "" when there is no local storage.
-func Load() (tasks []*Task, plans []*Plan, path string) {
-	var sv saved
-	if dir, err := os.UserConfigDir(); err == nil {
-		path = filepath.Join(dir, "Shiyi", "data.json")
-		if b, err := os.ReadFile(path); err == nil {
-			json.Unmarshal(b, &sv)
+// SortTasks puts the undone first, earliest first, the done behind.
+func SortTasks(ts []*Task) {
+	slices.SortStableFunc(ts, func(a, b *Task) int {
+		if a.Done != b.Done {
+			if a.Done {
+				return 1
+			}
+			return -1
 		}
+		return a.Created.Compare(b.Created)
+	})
+}
+
+// Load reads the data file. A missing file is a fresh start, no error;
+// anything else that goes wrong is returned. The tasks come back sorted:
+// undone first, earliest first, the done behind them.
+func Load() (tasks []*Task, plans []*Plan, path string, err error) {
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		return nil, nil, "", fmt.Errorf("find config dir: %w", err)
 	}
-	return sv.Tasks, sv.Plans, path
+	path = filepath.Join(dir, "Shiyi", "data.json")
+	b, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil, path, nil // 首启动，空列表开始
+	}
+	if err != nil {
+		return nil, nil, path, fmt.Errorf("read %s: %w", path, err)
+	}
+	var sv saved
+	if err := json.Unmarshal(b, &sv); err != nil {
+		return nil, nil, path, fmt.Errorf("parse %s: %w", path, err)
+	}
+	// 旧档零值时间天然靠前
+	SortTasks(sv.Tasks)
+	return sv.Tasks, sv.Plans, path, nil
 }
 
 // Save writes the data file atomically, to the temp file first.
-func Save(path string, tasks []*Task, plans []*Plan) {
+func Save(path string, tasks []*Task, plans []*Plan) error {
 	if path == "" {
-		return
+		return nil
 	}
 	b, err := json.MarshalIndent(saved{tasks, plans}, "", "  ")
 	if err != nil {
-		return
+		return fmt.Errorf("marshal data: %w", err)
 	}
-	if os.MkdirAll(filepath.Dir(path), 0o755) == nil {
-		if os.WriteFile(path+".tmp", b, 0o644) == nil {
-			os.Rename(path+".tmp", path)
-		}
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return fmt.Errorf("create %s: %w", dir, err)
 	}
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, b, 0o644); err != nil {
+		return fmt.Errorf("write %s: %w", tmp, err)
+	}
+	if err := os.Rename(tmp, path); err != nil {
+		return fmt.Errorf("rename %s: %w", tmp, err)
+	}
+	return nil
 }
