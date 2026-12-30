@@ -65,12 +65,6 @@ func (a *App) settingsPane() {
 						Subtitle: "每月计划在 1 号 0 点归零",
 					})
 				})
-				mobile.Section("说明", func() {
-					mobile.ListRow(mobile.RowOptions{
-						Title:    "桌面预览版",
-						Subtitle: "同一套代码：go tool mygo build -platform android 出 APK",
-					})
-				})
 			})
 		})
 	})

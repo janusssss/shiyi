@@ -79,9 +79,6 @@ func Load() (tasks []*Task, plans []*Plan, path string) {
 			json.Unmarshal(b, &sv)
 		}
 	}
-	if len(sv.Tasks) == 0 && len(sv.Plans) == 0 {
-		sv = seed()
-	}
 	return sv.Tasks, sv.Plans, path
 }
 
@@ -98,25 +95,5 @@ func Save(path string, tasks []*Task, plans []*Plan) {
 		if os.WriteFile(path+".tmp", b, 0o644) == nil {
 			os.Rename(path+".tmp", path)
 		}
-	}
-}
-
-func seed() saved {
-	now := time.Now()
-	return saved{
-		Tasks: []*Task{
-			{ID: 1, Text: "EasyTier 迁移动工（元旦）"},
-			{ID: 2, Text: "繁体字头数据导出"},
-			{ID: 3, Text: "查字历史交互稿"},
-			{ID: 4, Text: "买猫粮（楼下橘猫）", Done: true},
-		},
-		Plans: []*Plan{
-			{ID: 5, Text: "给橘猫添粮换水", Cycle: 0},
-			{ID: 6, Text: "仓颉粤拼 20 字打卡", Cycle: 0, Done: true, Period: PeriodKey(0, now)},
-			{ID: 7, Text: "小程序数据备份", Cycle: 1},
-			{ID: 8, Text: "服务器安全更新", Cycle: 1, Done: true, Period: PeriodKey(1, now)},
-			{ID: 9, Text: "VPS 流量对账", Cycle: 2},
-			{ID: 10, Text: "交房租", Cycle: 2},
-		},
 	}
 }
