@@ -1,4 +1,4 @@
-package main
+package app
 
 // 设置页：关于、统计、周期说明。
 
@@ -9,9 +9,11 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/mobile"
+
+	"shiyi/store"
 )
 
-func (a *app) settingsPane() {
+func (a *App) settingsPane() {
 	now := time.Now()
 	_, w := now.ISOWeek()
 	ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
@@ -27,14 +29,14 @@ func (a *app) settingsPane() {
 						ts, td := 0, 0
 						for _, t := range a.tasks.Get() {
 							ts++
-							if t.sig().Get() {
+							if t.Sig().Get() {
 								td++
 							}
 						}
 						ps, pd := 0, 0
 						for _, p := range a.plans.Get() {
 							ps++
-							if p.sig().Get() {
+							if p.Sig().Get() {
 								pd++
 							}
 						}
@@ -51,7 +53,7 @@ func (a *app) settingsPane() {
 				})
 				mobile.Section("周期", func() {
 					mobile.ListRow(mobile.RowOptions{
-						Title:    "今天 " + periodKey(0, now),
+						Title:    "今天 " + store.PeriodKey(0, now),
 						Subtitle: "每天计划在次日 0 点归零",
 					})
 					mobile.ListRow(mobile.RowOptions{
@@ -59,7 +61,7 @@ func (a *app) settingsPane() {
 						Subtitle: "每周计划在周一 0 点归零",
 					})
 					mobile.ListRow(mobile.RowOptions{
-						Title:    "本月 " + periodKey(2, now),
+						Title:    "本月 " + store.PeriodKey(2, now),
 						Subtitle: "每月计划在 1 号 0 点归零",
 					})
 				})
@@ -74,7 +76,7 @@ func (a *app) settingsPane() {
 	})
 }
 
-func (a *app) dataPath() string {
+func (a *App) dataPath() string {
 	if a.path == "" {
 		return "（无本地存储）"
 	}

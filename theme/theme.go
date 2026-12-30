@@ -1,4 +1,5 @@
-package main
+// Package theme 是拾遗的样式变量与图标。
+package theme
 
 import (
 	s "github.com/egoist/mygo/style"
@@ -9,13 +10,13 @@ import (
 // ---------- styles ----------
 
 var (
-	page   = s.Of(s.Width(s.Fill), s.Height(s.Fill))
-	muted  = s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
-	padded = s.Of(s.Padding(12, 16), s.Width(s.Fill))
-	headln = s.Of(s.FontSize(17), s.FontWeight(s.Bold))
-	rowSt  = s.Of(s.Gap(12), s.Align(s.Center), s.Padding(2, 16), s.Width(s.Fill))
-	textGr = s.Of(s.Grow(1), s.MinWidth(0))
-	doneTx = s.Of(s.TextColor(s.Palette.TextMuted), s.Strikethrough(true))
+	Page   = s.Of(s.Width(s.Fill), s.Height(s.Fill))
+	Muted  = s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+	Padded = s.Of(s.Padding(12, 16), s.Width(s.Fill))
+	Headln = s.Of(s.FontSize(17), s.FontWeight(s.Bold))
+	RowSt  = s.Of(s.Gap(12), s.Align(s.Center), s.Padding(2, 16), s.Width(s.Fill))
+	TextGr = s.Of(s.Grow(1), s.MinWidth(0))
+	DoneTx = s.Of(s.TextColor(s.Palette.TextMuted), s.Strikethrough(true))
 )
 
 // ---------- icons ----------
@@ -28,7 +29,8 @@ func icon(path func(p *ui.Path, r ui.Rect)) func(p *ui.Painter, r ui.Rect, color
 	}
 }
 
-var tabs = []mobile.BarButton{
+// Tabs are the bottom bar's three buttons.
+var Tabs = []mobile.BarButton{
 	{Label: "待做", Icon: icon(func(p *ui.Path, r ui.Rect) {
 		p.MoveTo(r.X+4, r.Y+4).LineTo(r.X+20, r.Y+4).LineTo(r.X+20, r.Y+20).LineTo(r.X+4, r.Y+20).Close()
 		p.MoveTo(r.X+8, r.Y+12).LineTo(r.X+11, r.Y+15).LineTo(r.X+17, r.Y+8)
@@ -49,7 +51,8 @@ var tabs = []mobile.BarButton{
 	})},
 }
 
-func plusIcon(p *ui.Painter, r ui.Rect, color s.Color) {
+// PlusIcon is the floating button's cross.
+func PlusIcon(p *ui.Painter, r ui.Rect, color s.Color) {
 	var l ui.Path
 	l.MoveTo(r.X+12, r.Y+5).LineTo(r.X+12, r.Y+19)
 	l.MoveTo(r.X+5, r.Y+12).LineTo(r.X+19, r.Y+12)

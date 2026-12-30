@@ -14,6 +14,8 @@
 ## 运行
 
 ```sh
-go run .                                # 桌面预览
-go tool mygo build -platform android    # APK / AAB
+go run .                                   # 桌面预览
+go tool mygo build -platform android     # APK / AAB
 ```
+
+源码布局：`main.go` 入口，`store` 数据与存取，`theme` 样式与图标，`app` 应用与页面。

@@ -1,4 +1,4 @@
-package main
+package app
 
 // 计划页：每天/每周/每月分组；跨周期自动归零（打开时重置 + 每分钟探测）。
 
@@ -10,9 +10,12 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/mobile"
+
+	"shiyi/store"
+	"shiyi/theme"
 )
 
-func (a *app) planPane() {
+func (a *App) planPane() {
 	ui.Box().Style(s.Grow(1), s.Width(s.Fill)).Children(func() {
 		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
 			ui.ScrollView().Style(s.Grow(1)).Children(func() {
@@ -23,14 +26,14 @@ func (a *app) planPane() {
 				})
 			})
 		})
-		mobile.FloatingButton("新计划", plusIcon).
+		mobile.FloatingButton("新计划", theme.PlusIcon).
 			Style(s.Position(s.Absolute), s.Right(16), s.Bottom(20)).OnClick(func() { a.planOpen.Set(true) })
 	})
 }
 
-func (a *app) planGroup(label string, cycle int) {
+func (a *App) planGroup(label string, cycle int) {
 	ui.Dynamic(func() {
-		var rows []*plan
+		var rows []*store.Plan
 		for _, p := range a.plans.Get() {
 			if p.Cycle == cycle {
 				rows = append(rows, p)
@@ -38,7 +41,7 @@ func (a *app) planGroup(label string, cycle int) {
 		}
 		done := 0
 		for _, p := range rows {
-			if p.sig().Get() {
+			if p.Sig().Get() {
 				done++
 			}
 		}
@@ -49,7 +52,7 @@ func (a *app) planGroup(label string, cycle int) {
 			}
 			mobile.Section(header, func() {
 				if len(rows) == 0 {
-					ui.Text("—").Style(muted)
+					ui.Text("—").Style(theme.Muted)
 					return
 				}
 				for _, p := range rows {
@@ -61,36 +64,36 @@ func (a *app) planGroup(label string, cycle int) {
 	})
 }
 
-func (a *app) planRow(p *plan) {
-	ui.Row().Style(rowSt).Children(func() {
-		ui.Checkbox(p.sig(), "")
+func (a *App) planRow(p *store.Plan) {
+	ui.Row().Style(theme.RowSt).Children(func() {
+		ui.Checkbox(p.Sig(), "")
 		ui.Text(p.Text).Style(s.Dynamic(func() s.Attr {
-			if p.sig().Get() {
-				return s.Of(textGr, doneTx)
+			if p.Sig().Get() {
+				return s.Of(theme.TextGr, theme.DoneTx)
 			}
-			return textGr
+			return theme.TextGr
 		}))
 		ui.Button("⋯").Label("更多操作").OnClick(func() {
 			a.actionID, a.actionKind = p.ID, 'p'
 			a.sheetOpen.Set(true)
 		})
 	})
-	ui.Watch(p.sig().Get, func(_, cur bool) {
+	ui.Watch(p.Sig().Get, func(_, cur bool) {
 		p.Done = cur
-		p.Period = periodKey(p.Cycle, time.Now())
+		p.Period = store.PeriodKey(p.Cycle, time.Now())
 		a.save()
 	})
 }
 
-func (a *app) addPlan() {
+func (a *App) addPlan() {
 	txt := strings.TrimSpace(a.newPlan.Peek())
 	if txt == "" {
 		return
 	}
 	a.nextID++
-	p := &plan{ID: a.nextID, Text: txt, Cycle: a.newCycle.Peek()}
-	p.sig()
-	a.plans.Set(append([]*plan{p}, a.plans.Peek()...))
+	p := &store.Plan{ID: a.nextID, Text: txt, Cycle: a.newCycle.Peek()}
+	p.Sig()
+	a.plans.Set(append([]*store.Plan{p}, a.plans.Peek()...))
 	a.newPlan.Set("")
 	a.planOpen.Set(false)
 	a.save()
@@ -99,17 +102,15 @@ func (a *app) addPlan() {
 // resetPlans un-checks plans whose Done belongs to a period that is over.
 // Run on load, when a period turns over while the app runs, and never
 // anywhere else.
-func (a *app) resetPlans() {
+func (a *App) resetPlans() {
 	now := time.Now()
 	changed := false
 	for _, p := range a.plans.Peek() {
-		k := periodKey(p.Cycle, now)
+		k := store.PeriodKey(p.Cycle, now)
 		if p.Done && p.Period != k {
 			p.Done = false
 			p.Period = k
-			if p.done != nil {
-				p.done.Set(false)
-			}
+			p.Sig().Set(false)
 			changed = true
 		}
 	}
@@ -120,15 +121,15 @@ func (a *app) resetPlans() {
 
 // watchCycles turns the day, the ISO week or the month while the app runs,
 // and resets the plans of the cycle that just ended.
-func (a *app) watchCycles() {
+func (a *App) watchCycles() {
 	now := time.Now()
-	last := [3]string{periodKey(0, now), periodKey(1, now), periodKey(2, now)}
+	last := [3]string{store.PeriodKey(0, now), store.PeriodKey(1, now), store.PeriodKey(2, now)}
 	for {
 		time.Sleep(time.Minute)
 		now = time.Now()
 		changed := false
 		for i := 0; i < 3; i++ {
-			if k := periodKey(i, now); k != last[i] {
+			if k := store.PeriodKey(i, now); k != last[i] {
 				last[i] = k
 				changed = true
 			}
