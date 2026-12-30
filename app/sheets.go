@@ -18,20 +18,27 @@ func (a *App) sheets() {
 		mobile.Action{Label: "复制文本", OnTap: a.copyItem},
 		mobile.Action{Label: "删除", Destructive: true, OnTap: a.deleteItem},
 	)
-	mobile.Sheet(a.taskOpen, mobile.SheetOptions{Detents: []float32{0.32}}, func() {
-		ui.Column().Style(theme.Padded, s.Gap(10)).Children(func() {
-			ui.Text("新待做").Style(theme.Headln)
-			ui.TextInput(a.newTask).Placeholder("要做什么？一行就够").OnSubmit(a.addTask).Label("待做内容")
-			ui.PrimaryButton("添加").OnClick(a.addTask)
-		})
+	safe := ui.Current().SafeArea()
+	topPanel := s.Of(s.Background(s.Palette.Background), s.Radius(0, 0, 16, 16),
+		s.Width(s.Fill), s.Gap(10),
+		s.Dynamic(func() s.Attr {
+			// 顶部让出状态栏；桌面为 0，真机自动避开
+			return s.Padding(12+safe.Get().Top, 16, 12, 16)
+		}))
+	ui.DialogBase(a.taskOpen, func(backdrop, panel ui.Element) {
+		backdrop.Style(s.Justify(s.Start), s.Background(s.RGBA(0, 0, 0, 0.3)))
+		panel.Style(topPanel)
+		ui.Text("新待做").Style(theme.Headln)
+		ui.TextInput(a.newTask).Placeholder("要做什么？一行就够").OnSubmit(a.addTask).Label("待做内容")
+		ui.PrimaryButton("添加").OnClick(a.addTask)
 	})
-	mobile.Sheet(a.planOpen, mobile.SheetOptions{Detents: []float32{0.38}}, func() {
-		ui.Column().Style(theme.Padded, s.Gap(10)).Children(func() {
-			ui.Text("新计划").Style(theme.Headln)
-			ui.TextInput(a.newPlan).Placeholder("要做什么？").OnSubmit(a.addPlan).Label("计划内容")
-			ui.Segmented(a.newCycle, "每天", "每周", "每月")
-			ui.PrimaryButton("添加").OnClick(a.addPlan)
-		})
+	ui.DialogBase(a.planOpen, func(backdrop, panel ui.Element) {
+		backdrop.Style(s.Justify(s.Start), s.Background(s.RGBA(0, 0, 0, 0.3)))
+		panel.Style(topPanel)
+		ui.Text("新计划").Style(theme.Headln)
+		ui.TextInput(a.newPlan).Placeholder("要做什么？").OnSubmit(a.addPlan).Label("计划内容")
+		ui.Segmented(a.newCycle, "每天", "每周", "每月")
+		ui.PrimaryButton("添加").OnClick(a.addPlan)
 	})
 }
 
